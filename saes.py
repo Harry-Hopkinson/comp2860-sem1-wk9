@@ -41,13 +41,15 @@ class SimplifiedAES(object):
         0xE,
     ]
 
-    def __init__(self, key : bytes):
+    def __init__(self, key: bytes):
         # Round keys: K0 = w0 + w1; K1 = w2 + w3; K2 = w4 + w5
-        key_int = int.from_bytes(key, byteorder='big')
-        self.pre_round_key, self.round1_key, self.round2_key = self.key_expansion(key_int)
+        key_int = int.from_bytes(key, byteorder="big")
+        self.pre_round_key, self.round1_key, self.round2_key = self.key_expansion(
+            key_int
+        )
 
     def sub_word(self, word):
-        """ Substitute word
+        """Substitute word
 
         :param word: word
         """
@@ -56,7 +58,7 @@ class SimplifiedAES(object):
         return (self.sBox[(word >> 4)] << 4) + self.sBox[word & 0x0F]
 
     def rot_word(self, word):
-        """ Rotate word
+        """Rotate word
 
         :param word: word
         """
@@ -115,10 +117,8 @@ class SimplifiedAES(object):
 
         # While both multiplicands are non-zero
         while a and b:
-
             # If LSB of b is 1
             if b & 1:
-
                 # Add current a to product
                 product = product ^ a
 
@@ -127,7 +127,6 @@ class SimplifiedAES(object):
 
             # If a overflows beyond 4th bit
             if a & (1 << 4):
-
                 # XOR with irreducible polynomial with high term eliminated
                 a = a ^ 0b10011
 
@@ -202,7 +201,7 @@ class SimplifiedAES(object):
             self.gf_mult(9, state[3]) ^ self.gf_mult(2, state[1]),
         ]
 
-    def encrypt(self, plaintext : bytes) -> bytes:
+    def encrypt(self, plaintext: bytes) -> bytes:
         """Encrypt plaintext with given key
 
         Example::
@@ -212,7 +211,7 @@ class SimplifiedAES(object):
         :param plaintext: 16 bit plaintext
         :returns: 16 bit ciphertext
         """
-        plaintext_int = int.from_bytes(plaintext, 'big')
+        plaintext_int = int.from_bytes(plaintext, "big")
 
         state = self.add_round_key(self.pre_round_key, self.int_to_state(plaintext_int))
 
@@ -225,9 +224,9 @@ class SimplifiedAES(object):
         state = self.add_round_key(self.round2_key, state)
 
         ciphertext = self.state_to_int(state)
-        return ciphertext.to_bytes(2, 'big')
+        return ciphertext.to_bytes(2, "big")
 
-    def decrypt(self, ciphertext : bytes) -> bytes:
+    def decrypt(self, ciphertext: bytes) -> bytes:
         """Decrypt ciphertext with given key
 
         Example::
@@ -237,7 +236,7 @@ class SimplifiedAES(object):
         :param ciphertext: 16 bit ciphertext
         :returns: 16 bit plaintext
         """
-        ciphertext_int = int.from_bytes(ciphertext, 'big')
+        ciphertext_int = int.from_bytes(ciphertext, "big")
 
         state = self.add_round_key(self.round2_key, self.int_to_state(ciphertext_int))
 
@@ -250,4 +249,4 @@ class SimplifiedAES(object):
         state = self.add_round_key(self.pre_round_key, state)
 
         plaintext = self.state_to_int(state)
-        return plaintext.to_bytes(2, 'big')
+        return plaintext.to_bytes(2, "big")
