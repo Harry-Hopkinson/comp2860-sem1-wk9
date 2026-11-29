@@ -22,10 +22,7 @@ class VernamCipher:
         """
         Enciphers a plaintext.
         """
-        # Generate a random key matching the plaintext length
         key = get_random_bytes(len(plaintext))
-
-        # XOR plaintext with the key
         ciphertext = strxor(plaintext, key)
 
         return (ciphertext, key)
@@ -40,7 +37,6 @@ class VernamCipher:
         if len(ciphertext) != len(self.key):
             raise ValueError("Ciphertext and key must have the same length")
 
-        # XOR ciphertext with the key
         plaintext = strxor(ciphertext, self.key)
 
         return plaintext
