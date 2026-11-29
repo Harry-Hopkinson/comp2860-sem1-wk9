@@ -1,4 +1,7 @@
 from typing import Tuple
+from Cryptodome.Random import get_random_bytes
+from Cryptodome.Util.strxor import strxor
+
 
 class VernamCipher:
     """
@@ -10,57 +13,53 @@ class VernamCipher:
     Attributes:
         key (bytes): The key to use for encryption/decryption
     """
+
     def __init__(self, key: bytes = None) -> None:
         if key is not None:
             self.key = key
 
-    def encrypt(self,plaintext: bytes) -> Tuple[bytes, bytes]:
+    def encrypt(self, plaintext: bytes) -> Tuple[bytes, bytes]:
         """
-        Enciphers a plaintext
-
-        TODO: This method should:
-            1. Creates a random key which is exactly as long as the plaintext.
-            2. Encrypt the plaintext by XORing with the key
-            3. Return the ciphertext and key
-
-        Parameters:
-            plaintext (bytes): The plaintext to be encrypted
-
-        Returns:
-            Tuple[bytes,bytes]: The ciphertext and key
+        Enciphers a plaintext.
         """
-        # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        ciphertext = b""
-        key = b""
+        # Generate a random key matching the plaintext length
+        key = get_random_bytes(len(plaintext))
+
+        # XOR plaintext with the key
+        ciphertext = strxor(plaintext, key)
+
         return (ciphertext, key)
 
-    def decrypt(self,ciphertext: bytes) -> bytes:
+    def decrypt(self, ciphertext: bytes) -> bytes:
         """
-        Deciphers a ciphertext
-
-        TODO: This method should:
-            1. Decrypt the ciphertext by XORing with the key
-            2. Return the plaintext
-
-        Parameters:
-            ciphertext (bytes): The ciphertext to be decrypted
-
-        Returns:
-            bytes: The plaintext
+        Deciphers a ciphertext.
         """
-        # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        plaintext = b""
+        if not hasattr(self, "key"):
+            raise ValueError("No key supplied for decryption")
+
+        if len(ciphertext) != len(self.key):
+            raise ValueError("Ciphertext and key must have the same length")
+
+        # XOR ciphertext with the key
+        plaintext = strxor(ciphertext, self.key)
+
         return plaintext
+
 
 def main():
     alice_cipher = VernamCipher()
     message = b"Hello World!"
+
     ciphertext, key_bytes = alice_cipher.encrypt(message)
-    print(ciphertext)
+    print("Ciphertext:", ciphertext)
+    print("Key:", key_bytes)
+
     bob_cipher = VernamCipher(key_bytes)
     plaintext = bob_cipher.decrypt(ciphertext)
-    print(plaintext)
+    print("Decrypted:", plaintext)
+
     assert plaintext == message
+
 
 if __name__ == "__main__":
     main()
