@@ -7,6 +7,7 @@ class ARC4:
     Attributes:
         S (list): The internal state of the ARC4 cipher. It is an array of 256 8-bit unsigned integers.
     """
+
     def __init__(self, key: bytes) -> None:
         """
         Initialise the ARC4 cipher.

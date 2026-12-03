@@ -22,15 +22,13 @@ class SAES_CBC:
             raise ValueError(
                 "Key size must be equal to Simplified AES blocksize (2 bytes)"
             )
-        if iv is None:
-            self.iv = get_random_bytes(self.blocksize)
+
+        if len(iv) == self.blocksize:
+            self.iv = iv
         else:
-            if len(iv) == self.blocksize:
-                self.iv = iv
-            else:
-                raise ValueError(
-                    "Initialisation vector size must be equal to Simplified AES blocksize (2 bytes)"
-                )
+            raise ValueError(
+                "Initialisation vector size must be equal to Simplified AES blocksize (2 bytes)"
+            )
         self.block_cipher = SimplifiedAES(self.key)
 
     def encrypt(self, plaintext: bytes) -> bytes:
@@ -42,20 +40,20 @@ class SAES_CBC:
         Returns:
             bytes: the ciphertext
         """
-        cipher_text = b""
+        if len(plaintext) % self.blocksize:
+            raise ValueError("Plaintext length must be a multiple of 2 bytes")
 
-        padded = pad(plaintext, self.blocksize)
         cipher_text = bytearray()
         prev_block = self.iv
 
-        for i in range(0, len(padded), self.blocksize):
-            block = padded[i : i + self.blocksize]
+        for i in range(0, len(plaintext), self.blocksize):
+            block = plaintext[i : i + self.blocksize]
             xored = strxor(block, prev_block)
             encrypted_block = self.block_cipher.encrypt(xored)
             cipher_text.extend(encrypted_block)
             prev_block = encrypted_block
 
-        return self.iv + bytes(cipher_text)
+        return bytes(cipher_text)
 
     def decrypt(self, ciphertext: bytes) -> bytes:
         """
@@ -66,23 +64,20 @@ class SAES_CBC:
         Returns:
             bytes: the plaintext
         """
-        plain_text = b""
+        if len(ciphertext) % self.blocksize:
+            raise ValueError("Ciphertext length must be a multiple of 2 bytes")
 
-        iv = ciphertext[: self.blocksize]
-        actual_ciphertext = ciphertext[self.blocksize :]
+        plain_text = bytearray()
+        prev_block = self.iv
 
-        decrypted_padded = bytearray()
-        prev_block = iv
-
-        for i in range(0, len(actual_ciphertext), self.blocksize):
-            block = actual_ciphertext[i : i + self.blocksize]
+        for i in range(0, len(ciphertext), self.blocksize):
+            block = ciphertext[i : i + self.blocksize]
             decrypted_block = self.block_cipher.decrypt(block)
             plain_block = strxor(decrypted_block, prev_block)
-            decrypted_padded.extend(plain_block)
+            plain_text.extend(plain_block)
             prev_block = block
 
-        plain_text = unpad(bytes(decrypted_padded), self.blocksize)
-        return plain_text
+        return bytes(plain_text)
 
 
 if __name__ == "__main__":
